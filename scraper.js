@@ -1,4 +1,39 @@
 const Timetable = require('comcigan-parser');
+const cheerio = require('cheerio');
+
+// 컴시간 사이트 JS가 `numberPart`를 선언 없이 할당하는데, 클래스 메서드의
+// eval()은 strict 모드라 ReferenceError가 난다. var를 미리 선언해 우회한다.
+const _weekdayString = ['일', '월', '화', '수', '목', '금', '토'];
+Timetable.prototype._getClassTimetable = function (codeConfig, grade, classNumber) {
+  const args = [codeConfig.data, grade, classNumber];
+  const call = codeConfig.functioName + '(' + args.join(',') + ')';
+  const script = 'var numberPart;\n' + codeConfig.script + '\n\n' + call;
+  const res = eval(script);
+
+  const $ = cheerio.load(res);
+  const timetable = [];
+  $('tr').each(function (timeIdx) {
+    const currentTime = timeIdx - 2;
+    if (timeIdx <= 1) return;
+    $(this).find('td').each(function (weekDayIdx) {
+      const currentWeekDay = weekDayIdx - 1;
+      if (weekDayIdx === 0 || weekDayIdx === 6) return;
+      if (!timetable[currentWeekDay]) timetable[currentWeekDay] = [];
+      const subject = $(this).contents().first().text();
+      const teacher = $(this).contents().last().text();
+      timetable[currentWeekDay][currentTime] = {
+        grade,
+        class: classNumber,
+        weekday: weekDayIdx - 1,
+        weekdayString: _weekdayString[weekDayIdx],
+        classTime: currentTime + 1,
+        teacher,
+        subject
+      };
+    });
+  });
+  return timetable;
+};
 
 // Parse schedule from raw timetable data for given grade/class
 function parseSchedule(timetableData, grade = 1, classNum = 3) {

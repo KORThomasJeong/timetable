@@ -26,8 +26,9 @@ function initVapid() {
     console.log('VAPID 키 .env에 저장 완료');
   }
 
+  // Apple Web Push는 sub 클레임을 검증함 — .local 같은 무효 TLD는 BadJwtToken(403)로 거부됨
   webpush.setVapidDetails(
-    'mailto:admin@timetable.local',
+    process.env.VAPID_SUBJECT || 'mailto:coffee@sk.com',
     publicKey,
     privateKey
   );
