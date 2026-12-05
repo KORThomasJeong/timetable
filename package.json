@@ -7,15 +7,16 @@
     "start": "node server.js",
     "dev": "node server.js"
   },
-  "overrides": {
-    "undici": "5.28.4"
-  },
   "dependencies": {
     "express": "^4.18.2",
     "better-sqlite3": "^9.4.3",
-    "comcigan-parser": "^1.0.0",
     "node-cron": "^3.0.3",
     "web-push": "^3.6.7",
-    "dotenv": "^16.4.1"
+    "dotenv": "^16.4.1",
+    "parse-comcigan": "1.7.0",
+    "cheerio": "^1.2.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

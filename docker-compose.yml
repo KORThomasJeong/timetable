@@ -1,12 +1,25 @@
 services:
   timetable:
     build: .
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./data:/app/data
+    container_name: timetable
+    restart: unless-stopped
     env_file:
       - .env
     environment:
       - PORT=3000
-    restart: unless-stopped
+      - NODE_ENV=production
+    volumes:
+      - ./data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+    networks:
+      - npm
+
+# NPM(nginx-proxy-manager)이 컨테이너 이름 'timetable' + 포트 3000 으로 프록시.
+# 호스트 포트는 공개하지 않음(외부는 NPM 443 경유).
+networks:
+  npm:
+    external: true
+    name: npm-network

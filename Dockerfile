@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:22-alpine
 
 # Build deps for better-sqlite3 native module
 RUN apk add --no-cache python3 make g++
